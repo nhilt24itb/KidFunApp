@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("kotlin-parcelize")
 }
 
 android {
@@ -53,6 +54,11 @@ dependencies {
 
 
 
+    implementation("com.google.ai.client.generativeai:generativeai:0.7.0")
+
+    // Coroutines (cần cho lifecycleScope trong ChatActivity)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+
     // Navigation & ViewModel
     implementation("androidx.navigation:navigation-compose:2.7.6")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.6.2")
@@ -73,6 +79,9 @@ dependencies {
     implementation("com.cloudinary:cloudinary-android:3.0.2")
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.media3.exoplayer)
+
+    implementation("com.google.accompanist:accompanist-pager:0.34.0")
+    implementation("com.google.accompanist:accompanist-pager-indicators:0.34.0")
 
     // Testing
     testImplementation(libs.junit)

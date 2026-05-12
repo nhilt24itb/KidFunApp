@@ -191,4 +191,10 @@ class AuthViewModel(
     fun clearResetMessage() {
         _resetMessage.value = null
     }
+    // Trong AuthViewModel.kt
+    fun refreshUser() {
+        _currentUser.value = repository.getCurrentUser()
+        _isLoggedIn.value = repository.isLoggedIn()
+        _isAdmin.value = repository.isAdmin()
+    }
 }

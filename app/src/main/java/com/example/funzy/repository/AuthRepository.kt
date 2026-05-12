@@ -16,12 +16,17 @@ class AuthRepository(
         return withContext(Dispatchers.IO) {
             try {
                 val response = api.login(email, password)
+                println("🔐 API Response - success: ${response.success}")
+                println("🔐 API Response - user_id: ${response.user_id}")
+                println("🔐 API Response - is0_admin: ${response.is_admin}")
+                println("🔐 API Response - token: ${response.token}")
 
                 if (response.success && response.token != null) {
                     val currentYear = Calendar.getInstance().get(Calendar.YEAR)
                     val age = currentYear - (response.birth_year ?: 0)
 
                     val user = User(
+                        id = response.user_id ?: 0,
                         age = age.toLong(),
                         birthYear = (response.birth_year ?: 0).toLong(),
                         childName = response.child_name ?: "",
@@ -30,6 +35,7 @@ class AuthRepository(
                         parentName = response.parent_name ?: "",
                         avatarUrl = response.avatar_url ?: ""
                     )
+                    println("🔐 Saving user with ID: ${user.id}")
 
                     sessionManager.saveSession(response.token, user)
                     Result.success(response)

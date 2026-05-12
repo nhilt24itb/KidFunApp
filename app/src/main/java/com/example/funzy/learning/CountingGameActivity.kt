@@ -102,12 +102,20 @@ fun CountingGameScreen(countingViewModel: CountingViewModel = viewModel()) {
         topBar = {
             TopAppBar(
                 title = {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                        Image(
-                            painter = painterResource(id = R.drawable.logo2),
-                            contentDescription = "Kidfun Logo",
-                            modifier = Modifier.height(50.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("🌟 ", fontSize = 20.sp, color = Color.White)
+                        Text(
+                            text = "FunZy",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            letterSpacing = 1.sp
                         )
+                        Text(" | Quản lý Câu hỏi", fontSize = 16.sp, color = Color.White.copy(alpha = 0.8f))
                     }
                 },
                 navigationIcon = {

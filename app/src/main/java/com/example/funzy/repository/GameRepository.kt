@@ -23,7 +23,7 @@ object GameRepository {
         GameInfo(
             id = "alphabet",
             name = "Học Chữ Cái",
-            iconRes = R.drawable.betapdem, // Thay bằng icon thực tế của bạn
+            iconRes = R.drawable.behocchucai, // Thay bằng icon thực tế của bạn
             activityClass = AlphabetGameActivity::class.java
         )
     )

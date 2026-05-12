@@ -41,6 +41,9 @@ class SessionManager private constructor(context: Context) {
         val userJson = prefs.getString(KEY_USER, null) ?: return null
         return Gson().fromJson(userJson, User::class.java)
     }
+    fun getUserId(): Int {
+        return getUser()?.id ?: 0
+    }
 
     fun isLoggedIn(): Boolean = prefs.getBoolean(KEY_IS_LOGGED_IN, false)
 

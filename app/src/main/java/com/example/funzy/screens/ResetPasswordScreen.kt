@@ -6,9 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,8 +18,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -33,30 +35,25 @@ class ResetPasswordScreen : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Chỉ cần email, không cần token nữa
         val email = intent.getStringExtra("email") ?: ""
-        val token = intent.getStringExtra("token") ?: ""
 
-        if (email.isBlank() || token.isBlank()) {
-            Toast.makeText(this, "Link không hợp lệ!", Toast.LENGTH_SHORT).show()
+        if (email.isBlank()) {
+            Toast.makeText(this, "Thiếu thông tin email!", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
 
         setContent {
             KidFunTheme {
-                // 1. Khởi tạo phụ thuộc
                 val context = LocalContext.current
                 val sessionManager = remember { SessionManager.getInstance(context) }
-
-                // 2. Khởi tạo ViewModel với Factory
                 val authViewModel: AuthViewModel = viewModel(
                     factory = AuthViewModelFactory(sessionManager)
                 )
-
                 ResetPasswordContent(
-                    authViewModel = authViewModel, // Truyền ViewModel vào
+                    authViewModel = authViewModel,
                     email = email,
-                    token = token,
                     onBackClick = { finish() }
                 )
             }
@@ -68,10 +65,9 @@ class ResetPasswordScreen : ComponentActivity() {
 fun ResetPasswordContent(
     authViewModel: AuthViewModel,
     email: String,
-    token: String,
     onBackClick: () -> Unit
 ) {
-
+    var otp by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -79,16 +75,17 @@ fun ResetPasswordContent(
     val isLoading by authViewModel.isLoading.collectAsState()
     val resetMessage by authViewModel.resetMessage.collectAsState()
     val error by authViewModel.error.collectAsState()
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
 
-    // Xử lý kết quả
-    LaunchedEffect(resetMessage, error) {
+    LaunchedEffect(resetMessage) {
         resetMessage?.let {
             Toast.makeText(context, it, Toast.LENGTH_LONG).show()
             authViewModel.clearResetMessage()
-            onBackClick() // Quay lại màn hình login
+            onBackClick()
         }
+    }
 
+    LaunchedEffect(error) {
         error?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
             authViewModel.clearError()
@@ -131,9 +128,21 @@ fun ResetPasswordContent(
                 )
 
                 Text(
-                    text = "Tạo mật khẩu mới cho tài khoản:\n$email",
+                    text = "Nhập mã OTP đã gửi đến\n$email",
                     fontSize = 13.sp,
-                    color = Color.Gray
+                    color = Color.Gray,
+                    textAlign = TextAlign.Center
+                )
+
+                // Ô nhập OTP
+                OutlinedTextField(
+                    value = otp,
+                    onValueChange = { if (it.length <= 6) otp = it },
+                    label = { Text("Mã OTP (6 số)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isLoading
                 )
 
                 OutlinedTextField(
@@ -142,9 +151,7 @@ fun ResetPasswordContent(
                     label = { Text("Mật khẩu mới") },
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     trailingIcon = {
-                        TextButton(
-                            onClick = { passwordVisible = !passwordVisible }
-                        ) {
+                        TextButton(onClick = { passwordVisible = !passwordVisible }) {
                             Text(if (passwordVisible) "Ẩn" else "Hiện", fontSize = 12.sp)
                         }
                     },
@@ -163,12 +170,15 @@ fun ResetPasswordContent(
 
                 Button(
                     onClick = {
-                        if (newPassword != confirmPassword) {
-                            Toast.makeText(context, "Mật khẩu xác nhận không khớp", Toast.LENGTH_SHORT).show()
-                        } else if (newPassword.length < 6) {
-                            Toast.makeText(context, "Mật khẩu phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show()
-                        } else {
-                            authViewModel.resetPassword(email, token, newPassword)
+                        when {
+                            otp.length != 6 ->
+                                Toast.makeText(context, "Vui lòng nhập đủ 6 số OTP", Toast.LENGTH_SHORT).show()
+                            newPassword.length < 6 ->
+                                Toast.makeText(context, "Mật khẩu phải có ít nhất 6 ký tự", Toast.LENGTH_SHORT).show()
+                            newPassword != confirmPassword ->
+                                Toast.makeText(context, "Mật khẩu xác nhận không khớp", Toast.LENGTH_SHORT).show()
+                            else ->
+                                authViewModel.resetPassword(email, otp, newPassword)
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -178,19 +188,12 @@ fun ResetPasswordContent(
                     if (isLoading) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White)
                     } else {
-                        Text("Đặt lại mật khẩu", color = Color.White)
+                        Text("Xác nhận đổi mật khẩu", color = Color.White)
                     }
                 }
 
-                TextButton(
-                    onClick = onBackClick,
-                    enabled = !isLoading
-                ) {
-                    Text(
-                        "← Quay lại đăng nhập",
-                        fontSize = 14.sp,
-                        color = PrimaryBlue
-                    )
+                TextButton(onClick = onBackClick, enabled = !isLoading) {
+                    Text("← Quay lại đăng nhập", fontSize = 14.sp, color = PrimaryBlue)
                 }
             }
         }

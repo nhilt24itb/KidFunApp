@@ -1,12 +1,12 @@
 package com.example.funzy.screens
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -29,23 +29,26 @@ import com.example.kidfun.ui.theme.DarkBlue
 import com.example.kidfun.ui.theme.KidFunTheme
 import com.example.kidfun.ui.theme.PrimaryBlue
 
-
 class ForgotPasswordScreen : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContent {
             KidFunTheme {
-                // Khởi tạo tại đây
                 val context = LocalContext.current
                 val sessionManager = remember { SessionManager.getInstance(context) }
                 val authViewModel: AuthViewModel = viewModel(
                     factory = AuthViewModelFactory(sessionManager)
                 )
-
                 ForgotPasswordContent(
-                    authViewModel = authViewModel, // Truyền vào content
-                    onBackClick = { finish() }
+                    authViewModel = authViewModel,
+                    onBackClick = { finish() },
+                    onOtpSent = { email ->
+                        // Chuyển sang màn nhập OTP + mật khẩu mới
+                        val intent = Intent(this@ForgotPasswordScreen, ResetPasswordScreen::class.java)
+                        intent.putExtra("email", email)
+                        startActivity(intent)
+                        finish()
+                    }
                 )
             }
         }
@@ -55,24 +58,25 @@ class ForgotPasswordScreen : ComponentActivity() {
 @Composable
 fun ForgotPasswordContent(
     authViewModel: AuthViewModel,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onOtpSent: (String) -> Unit
 ) {
-
     var email by remember { mutableStateOf("") }
 
     val isLoading by authViewModel.isLoading.collectAsState()
     val forgotMessage by authViewModel.forgotMessage.collectAsState()
     val error by authViewModel.error.collectAsState()
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
 
-    // Xử lý kết quả
-    LaunchedEffect(forgotMessage, error) {
+    LaunchedEffect(forgotMessage) {
         forgotMessage?.let {
-            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
             authViewModel.clearForgotMessage()
-            onBackClick() // Quay lại màn hình login
+            onOtpSent(email) // Chuyển sang màn nhập OTP
         }
+    }
 
+    LaunchedEffect(error) {
         error?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
             authViewModel.clearError()
@@ -115,7 +119,7 @@ fun ForgotPasswordContent(
                 )
 
                 Text(
-                    text = "Nhập email của bạn, chúng tôi sẽ gửi link đặt lại mật khẩu",
+                    text = "Nhập email của bạn để nhận mã OTP 6 số",
                     fontSize = 14.sp,
                     color = Color.Gray
                 )
@@ -137,19 +141,12 @@ fun ForgotPasswordContent(
                     if (isLoading) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp), color = Color.White)
                     } else {
-                        Text("Gửi link reset", color = Color.White)
+                        Text("Gửi mã OTP", color = Color.White)
                     }
                 }
 
-                TextButton(
-                    onClick = onBackClick,
-                    enabled = !isLoading
-                ) {
-                    Text(
-                        "← Quay lại đăng nhập",
-                        fontSize = 14.sp,
-                        color = PrimaryBlue
-                    )
+                TextButton(onClick = onBackClick, enabled = !isLoading) {
+                    Text("← Quay lại đăng nhập", fontSize = 14.sp, color = PrimaryBlue)
                 }
             }
         }

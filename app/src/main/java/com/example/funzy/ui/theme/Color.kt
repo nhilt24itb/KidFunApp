@@ -18,3 +18,6 @@ val SuccessGreen = Color(0xFF4CAF50)
 val TextSecondary = Color(0xFF1976D2)
 val TextPrimary = Color(0xFF1E88E5)
 val PrimaryColor = Color(0xFF64B5F6)
+val AccentColor = Color(0xFF03A9F4)
+val CardBackground = Color(0xFFBBDEFB)    // Màu nền của Card
+val CardColor = Color(0xFFFFFFFF)

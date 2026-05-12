@@ -71,6 +71,30 @@
             android:exported="false"/>
         <activity android:name=".cartoon.CartoonActivity"
             android:exported="false"/>
+        <activity android:name=".kidshop.KidShopActivity"
+            android:exported="false"/>
+        <activity android:name=".kidshop.AllProductsActivity"
+            android:exported="false"/>
+        <activity android:name=".kidshop.ProductDetailActivity"
+            android:exported="false"/>
+        <activity android:name=".kidshop.CartActivity"
+            android:exported="false"/>
+        <activity android:name=".kidshop.ProfileActivity"
+            android:exported="false"/>
+        <activity android:name=".kidshop.OrderActivity"
+            android:exported="false"/>
+        <activity android:name=".kidshop.RatingActivity"
+            android:exported="false"/>
+        <activity android:name=".kidshop.DashboardActivity"
+            android:exported="false"/>
+
+        <activity android:name=".personal.PersonalInfoActivity"
+            android:exported="false"/>
+        <activity android:name=".ChatBot.ChatbotActivity"
+            android:exported="false"/>
+
+
+
 
 
 

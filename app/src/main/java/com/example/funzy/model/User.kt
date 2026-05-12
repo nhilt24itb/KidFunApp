@@ -1,6 +1,7 @@
 package com.example.funzy.model
 
 data class User(
+    val id: Int = 0,
     val age: Long = 0,
     val birthYear: Long = 0,
     val childName: String = "",

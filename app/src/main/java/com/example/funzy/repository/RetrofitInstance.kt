@@ -4,7 +4,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitInstance {
     // Trỏ về thư mục gốc của API thay vì trỏ thẳng vào auther
-    private const val BASE_URL = "http://10.60.21.253/kidfun_api/"
+    private const val BASE_URL = "http://192.168.2.12/kidfun_api/"
 
     val api: ApiService by lazy {
         Retrofit.Builder()

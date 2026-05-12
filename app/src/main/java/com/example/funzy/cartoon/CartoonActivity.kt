@@ -12,20 +12,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.MediaItem
@@ -99,9 +103,10 @@ fun CartoonScreen(onBack: () -> Unit, cartoonViewModel: CartoonViewModel = viewM
                 TopAppBar(
                     title = {
                         Text(
-                            "Phim Hoạt Hình",
+                            "🎬 Phim Hoạt Hình",
                             color = Color.White,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp
                         )
                     },
                     navigationIcon = {
@@ -124,21 +129,29 @@ fun CartoonScreen(onBack: () -> Unit, cartoonViewModel: CartoonViewModel = viewM
                             }
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF00BAFF))
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color(0xFF4A90E2)
+                    )
                 )
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize()
-            .let {
+        Box(
+            modifier = Modifier.fillMaxSize().let {
                 if (selectedVideo == null) it.padding(padding)
                 else it
-            }
-            .background(Color(0xFFE6F3FF))
-            ) {
+            }.background(
+                Brush.verticalGradient(
+                    colors = listOf(Color(0xFFE8F4FD), Color(0xFFD1E8F7))
+                )
+            )
+        ) {
             when {
                 isLoading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = Color(0xFF00BAFF))
+                    CircularProgressIndicator(
+                        modifier = Modifier.align(Alignment.Center),
+                        color = Color(0xFF4A90E2)
+                    )
                 }
                 selectedVideo != null -> {
                     VideoPlayerView(video = selectedVideo!!, onClose = { selectedVideo = null })
@@ -146,13 +159,14 @@ fun CartoonScreen(onBack: () -> Unit, cartoonViewModel: CartoonViewModel = viewM
                 else -> {
                     LazyColumn(
                         contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(videos) { video ->
                             VideoCard(
                                 video = video,
                                 onClick = { selectedVideo = video },
-                                onDelete = { cartoonViewModel.deleteVideo(video.id)})
+                                onDelete = { cartoonViewModel.deleteVideo(video.id) }
+                            )
                         }
                     }
                 }
@@ -162,40 +176,64 @@ fun CartoonScreen(onBack: () -> Unit, cartoonViewModel: CartoonViewModel = viewM
         if (showAddDialog) {
             AlertDialog(
                 onDismissRequest = { showAddDialog = false },
-                title = { Text("Thêm Video YouTube Mới") },
+                title = {
+                    Text(
+                        "➕ Thêm Video YouTube",
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF4A90E2)
+                    )
+                },
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         OutlinedTextField(
                             value = titleInput,
                             onValueChange = { titleInput = it },
-                            label = { Text("Tiêu đề phim") }
+                            label = { Text("🎥 Tiêu đề phim") },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Color(0xFF4A90E2),
+                                focusedLabelColor = Color(0xFF4A90E2)
+                            )
                         )
                         OutlinedTextField(
                             value = youtubeIdInput,
                             onValueChange = { youtubeIdInput = it },
-                            label = { Text("YouTube Video ID") },
-                            placeholder = { Text("Ví dụ: dQw4w9WgXcQ") }
+                            label = { Text("🔗 YouTube Video ID") },
+                            placeholder = { Text("Ví dụ: dQw4w9WgXcQ") },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Color(0xFF4A90E2),
+                                focusedLabelColor = Color(0xFF4A90E2)
+                            )
                         )
                     }
                 },
                 confirmButton = {
-                    Button(onClick = {
-                        if (titleInput.isNotBlank() && youtubeIdInput.isNotBlank()) {
-                            cartoonViewModel.addVideo(titleInput, youtubeIdInput)
-                            focusManager.clearFocus()
-                            showAddDialog = false
-                            titleInput = ""
-                            youtubeIdInput = ""
-                        }
-                    }) { Text("Lưu") }
+                    Button(
+                        onClick = {
+                            if (titleInput.isNotBlank() && youtubeIdInput.isNotBlank()) {
+                                cartoonViewModel.addVideo(titleInput, youtubeIdInput)
+                                focusManager.clearFocus()
+                                showAddDialog = false
+                                titleInput = ""
+                                youtubeIdInput = ""
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4A90E2)),
+                        shape = RoundedCornerShape(16.dp)
+                    ) {
+                        Text("💾 Lưu", color = Color.White)
+                    }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showAddDialog = false }) { Text("Hủy") }
-                }
+                    TextButton(onClick = { showAddDialog = false }) {
+                        Text("❌ Hủy", color = Color(0xFFE57373))
+                    }
+                },
+                shape = RoundedCornerShape(24.dp)
             )
         }
     }
-
 }
 
 @Composable
@@ -214,8 +252,13 @@ fun VideoPlayerView(video: CartoonVideo, onClose: () -> Unit) {
         onDispose { exoPlayer.release() }
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        IconButton(onClick = onClose, modifier = Modifier.padding(8.dp)) {
+    Column(modifier = Modifier.fillMaxSize().background(Color(0xFF1A1A2E))) {
+        IconButton(
+            onClick = onClose,
+            modifier = Modifier
+                .padding(12.dp)
+                .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(40.dp))
+        ) {
             Icon(Icons.Default.ArrowBack, contentDescription = null, tint = Color.White)
         }
 
@@ -229,11 +272,20 @@ fun VideoPlayerView(video: CartoonVideo, onClose: () -> Unit) {
             modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
         )
 
-        Text(
-            text = video.title,
-            color = Color.White,
-            modifier = Modifier.padding(16.dp),
-            style = MaterialTheme.typography.titleLarge
-        )
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF16213E))
+        ) {
+            Text(
+                text = video.title,
+                color = Color.White,
+                modifier = Modifier.padding(16.dp),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
     }
 }
